@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Case Garage">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Case Garage</title>
+<meta name="claude:search" content="A phone-sized clicker and case-opening game with real cars. Tap a tachometer and drift for cash, open themed cases like Barn Finds and JDM Legends, and spin a reel for cars of different rarity, paint and condition. Risk cars in Upgrade and Pink slips, and fill a collection book of themed sets for permanent bonuses. Like a CS case opener with cars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="cash-block">
+      <div class="label">Cash</div>
+      <div id="cash" class="cash">$0</div>
+    </div>
+    <div class="rate-block">
+      <div class="label">Income</div>
+      <div id="rate" class="rate">+$0/s</div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- EARN -->
+    <section id="tab-earn" class="tab" data-tab="earn">
+      <div class="dial-wrap">
+        <button id="dial" class="dial" aria-label="Tap to earn cash"></button>
+        <div class="dial-hint" id="dialHint">Tap. Hold the needle in the red for x1.5.</div>
+      </div>
+      <h2 class="h">Upgrades</h2>
+      <div class="rows">
+        <div class="row">
+          <div class="row-main"><div class="row-title">Better tools</div><div class="row-sub" id="toolSub"></div></div>
+          <button class="btn" id="buyTap"></button>
+        </div>
+        <div class="row">
+          <div class="row-main"><div class="row-title">Detailing crew</div><div class="row-sub" id="crewSub"></div></div>
+          <button class="btn" id="buyAuto"></button>
+        </div>
+        <div class="row">
+          <div class="row-main"><div class="row-title">Garage security</div><div class="row-sub" id="secSub"></div></div>
+          <button class="btn" id="buySec"></button>
+        </div>
+        <div class="row">
+          <div class="row-main"><div class="row-title">Night shift</div><div class="row-sub" id="nightSub"></div></div>
+          <button class="btn" id="buyNight"></button>
+        </div>
+      </div>
+      <p class="fine">Cars you keep in the garage also earn rent every second. Better to keep a great car than to sell it.</p>
+      <h2 class="h">Save code</h2>
+      <div class="panel">
+        <p class="fine" style="margin:0">Moves your progress to another copy of the game or another phone. Copy your code here, then paste it into the other copy and tap Load.</p>
+        <label class="fine" for="saveCode" style="margin:0">Save code</label>
+        <textarea id="saveCode" rows="3" placeholder="Paste a save code here" spellcheck="false" autocomplete="off"></textarea>
+        <div class="btn-row">
+          <button class="btn ghost" id="copySave">Copy my save code</button>
+          <button class="btn" id="loadSave">Load pasted code</button>
+        </div>
+      </div>
+      <button class="link" id="reset">Reset save</button>
+    </section>
+
+    <!-- GAMES -->
+    <section id="tab-games" class="tab" data-tab="games" hidden>
+      <h2 class="h">Drift run <span class="tag">skill</span></h2>
+      <div class="panel">
+        <div class="laps" id="laps"></div>
+        <div class="track" id="track">
+          <div class="band b3"></div><div class="band b2"></div><div class="band b1"></div>
+          <div class="marker" id="marker"></div>
+        </div>
+        <div class="track-legend"><span>Perfect x4</span><span>Great x2</span><span>OK x1</span><span>Outside: crash</span></div>
+        <div class="pot-row"><span class="label">Pot this run</span><span class="pot" id="pot">$0</span></div>
+        <div class="game-msg" id="driftMsg"></div>
+        <div class="btn-row">
+          <button class="btn big ghost" id="cashBtn" hidden>Cash out</button>
+          <button class="btn big" id="driftBtn">Start run</button>
+        </div>
+      </div>
+
+      <h2 class="h">Upgrade <span class="tag warn">risk a car</span></h2>
+      <div class="panel">
+        <div class="picker" id="upPicker"></div>
+        <div class="stakes" id="upMult">
+          <button class="chip" data-m="2" aria-pressed="true">x2</button>
+          <button class="chip" data-m="3" aria-pressed="false">x3</button>
+          <button class="chip" data-m="5" aria-pressed="false">x5</button>
+          <button class="chip" data-m="10" aria-pressed="false">x10</button>
+        </div>
+        <div class="up-row">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#1e2631" stroke-width="14"/>
+            <circle id="upArc" cx="60" cy="60" r="48" fill="none" stroke="#3ddc97" stroke-width="14" transform="rotate(-90 60 60)"/>
+            <g id="upNeedle" class="ring-needle"><path d="M60 8 L66 22 L54 22 Z" fill="#eef1f5"/><line x1="60" y1="22" x2="60" y2="52" stroke="#eef1f5" stroke-width="2"/></g>
+            <circle cx="60" cy="60" r="6" fill="#eef1f5"/>
+          </svg>
+          <div class="up-info" id="upInfo"></div>
+        </div>
+        <div class="game-msg" id="upMsg">Pick a car to put on the line. Win and you get a car worth the multiplier. Lose and the car is gone.</div>
+        <button class="btn big danger" id="upBtn">Upgrade</button>
+      </div>
+
+      <h2 class="h">Pink slips <span class="tag warn">risk a car</span></h2>
+      <div class="panel">
+        <div class="picker" id="psPicker"></div>
+        <div class="race" id="race">
+          <div class="lane"><span class="lane-tag">You</span><div class="racer" id="racerYou"></div></div>
+          <div class="lane"><span class="lane-tag">Rival</span><div class="racer" id="racerRival"></div></div>
+          <div class="finish"></div>
+        </div>
+        <div class="game-msg" id="psMsg">Race your car against a rival's. Winner keeps both. A more valuable rival is harder to beat.</div>
+        <div class="btn-row">
+          <button class="btn big ghost" id="psReroll">New rival</button>
+          <button class="btn big danger" id="psBtn">Race</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASES -->
+    <section id="tab-cases" class="tab" data-tab="cases" hidden>
+      <h2 class="h">Cases</h2>
+      <div id="caseList" class="case-list"></div>
+    </section>
+
+    <!-- GARAGE -->
+    <section id="tab-garage" class="tab" data-tab="garage" hidden>
+      <div class="garage-head">
+        <div>
+          <h2 class="h tight">Garage <span class="count" id="slotCount"></span></h2>
+          <div class="fine" id="statLine"></div>
+        </div>
+        <button class="btn small" id="buySlot"></button>
+      </div>
+      <div id="garageGrid" class="grid"></div>
+      <div id="garageEmpty" class="empty" hidden>Empty. Open a case from the Cases tab.</div>
+    </section>
+    <!-- BOOK -->
+    <section id="tab-book" class="tab" data-tab="book" hidden>
+      <h2 class="h tight">Collection <span class="count" id="bookCount"></span></h2>
+      <div class="fine" id="bookLine"></div>
+      <div class="bar"><span id="bookBar"></span></div>
+      <div class="bonus-chips" id="bonusChips"></div>
+      <div class="seg" id="bookSeg" role="group" aria-label="Collection view">
+        <button data-v="sets" aria-pressed="true">Sets</button><button data-v="all" aria-pressed="false">All models</button>
+      </div>
+      <div id="bookBody"></div>
+    </section>
+  </main>
+
+  <div id="actionbar" class="actionbar" hidden>
+    <div class="ab-info" id="abInfo"></div>
+    <button class="btn small ghost" id="abClear">Clear</button>
+    <button class="btn small ghost" id="abPin">Pin</button>
+    <button class="btn small" id="abTrade">Trade up</button>
+    <button class="btn small danger" id="abSell">Sell</button>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-go="earn" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 17a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="15" r="1.4"/></svg>Earn</button>
+    <button data-go="games"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/></svg>Games</button>
+    <button data-go="cases"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v9"/></svg>Cases</button>
+    <button data-go="garage"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-7h10v7"/><path d="M7 17h10"/></svg>Garage</button>
+    <button data-go="book"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7h6"/></svg>Book</button>
+  </nav>
+</div>
+
+<!-- Case odds sheet -->
+<div id="sheet" class="overlay sheet" hidden>
+  <div class="sheet-card" id="sheetCard"></div>
+</div>
+
+<!-- Case opener + reveal -->
+<div id="opener" class="overlay full" hidden>
+  <div class="opener-head"><div id="openerTitle" class="opener-title"></div></div>
+  <div id="spinStage" class="spin-stage">
+    <div class="reel-vp" id="reelVp"><div class="reel" id="reel"></div><div class="reel-mark"></div></div>
+    <button class="btn ghost" id="skipBtn">Skip</button>
+  </div>
+  <div id="revealStage" class="reveal-stage" hidden></div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="cars.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
